@@ -30,14 +30,14 @@ normal `apt upgrade`.
 
 ## What's fixed
 
-| PHP | Package version in this repo      | What `php -v` shows | October fixes (CVE-2026-109618/109619) | November fixes (CVE-2026-129289, CVE-2026-115560, …) |
-| --- | --------------------------------- | ------------------- | -------------------------------------- | ---------------------------------------------------- |
-| 7.2 | `7.2.34-71+pfb1~ubuntu20.04.1`    | 7.2.34              | fixed (backport)                       | fixed (backport)                                     |
-| 7.3 | `7.3.33-42+pfb1~ubuntu20.04.1`    | 7.3.33              | fixed (backport)                       | fixed (backport)                                     |
-| 7.4 | `1:7.4.33-38+pfb1~ubuntu20.04.1`  | 7.4.33              | fixed (backport)                       | fixed (backport)                                     |
-| 8.0 | `1:8.0.30-32+pfb1~ubuntu20.04.1`  | 8.0.30              | fixed (backport)                       | fixed (backport)                                     |
-| 8.1 | `8.1.34-15+pfb1~ubuntu20.04.1`    | 8.1.34              | fixed (backport)                       | fixed (backport)                                     |
-| 8.2 | `8.2.36-3+pfb1~ubuntu20.04.1`     | 8.2.36              | fixed (upstream release)               | fixed (upstream release)                             |
+| PHP | Package version in this repo      | What `php -v` shows | October fixes (CVE-2026-109618/109619) | November fixes (CVE-2026-129289, CVE-2026-115560, …) | December fixes (CVE-2026-151070, CVE-2026-128988, …) |
+| --- | --------------------------------- | ------------------- | -------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| 7.2 | `7.2.34-77+pfb1~ubuntu20.04.1`    | 7.2.34              | fixed (backport)                       | fixed (backport)                                     | fixed (backport)                                     |
+| 7.3 | `7.3.33-48+pfb1~ubuntu20.04.1`    | 7.3.33              | fixed (backport)                       | fixed (backport)                                     | fixed (backport)                                     |
+| 7.4 | `1:7.4.33-44+pfb1~ubuntu20.04.1`  | 7.4.33              | fixed (backport)                       | fixed (backport)                                     | fixed (backport)                                     |
+| 8.0 | `1:8.0.30-38+pfb1~ubuntu20.04.1`  | 8.0.30              | fixed (backport)                       | fixed (backport)                                     | fixed (backport)                                     |
+| 8.1 | `8.1.34-21+pfb1~ubuntu20.04.1`    | 8.1.34              | fixed (backport)                       | fixed (backport)                                     | fixed (backport)                                     |
+| 8.2 | `8.2.37-2+pfb1~ubuntu20.04.1`     | 8.2.37              | fixed (upstream release)               | fixed (upstream release)                             | fixed (upstream release)                             |
 
 - **October 2026:** CVE-2026-109618 and CVE-2026-109619, critical (CVSS 9.2)
   remote code execution bugs fixed in PHP 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12 on
@@ -46,6 +46,18 @@ normal `apt upgrade`.
   8.5.13 on 2026-11-19, including CVE-2026-129289 (PHP-FPM request smuggling
   when the web server reuses FastCGI connections) and CVE-2026-115560 (session
   serializer mismatch). Both can lead to remote code execution.
+- **December 2026:** the security round fixed in PHP 8.2.37 / 8.3.38 / 8.4.29 /
+  8.5.14 / 8.6.1 on 2026-12-17, including CVE-2026-151070 (SQL injection when
+  MySQL connections use the gb18030 charset), CVE-2026-128988 (command injection
+  through shell escaping with legacy charsets), and CVE-2026-150630 /
+  CVE-2026-151113 (memory corruption in the Apache module). Sury's
+  changelogs list CVE-2026-150739 only for 8.1 and 8.2, and CVE-2026-150691
+  (JIT) only for 8.0 to 8.2.
+
+> [!WARNING]
+> **PHP 8.2 default timezone changed.** From `8.2.37-2`, Sury's PHP 8.2 uses the
+> server's timezone when `date.timezone` is not set; before, it used UTC. To
+> keep UTC, set `date.timezone = UTC` in `php.ini` before upgrading.
 
 PHP no longer maintains 7.2–8.1; Sury backported the fixes to those branches,
 which is why their version number does not change. Each package also carries
@@ -149,8 +161,8 @@ dpkg -l 'php*-common' | grep ^ii
 ```
 
 ```
-ii  php8.1-common  8.1.34-15+pfb1~ubuntu20.04.1  amd64  documentation, examples and common module for PHP
-ii  php8.2-common  8.2.36-3+pfb1~ubuntu20.04.1   amd64  documentation, examples and common module for PHP
+ii  php8.1-common  8.1.34-21+pfb1~ubuntu20.04.1  amd64  documentation, examples and common module for PHP
+ii  php8.2-common  8.2.37-2+pfb1~ubuntu20.04.1   amd64  documentation, examples and common module for PHP
 ```
 
 Also confirm each PHP-FPM service came back up:
@@ -180,12 +192,18 @@ them as newer versions of what you already have:
 anything from PECL. The copies you already have keep working with these
 packages, and they are not affected by these CVEs.
 
-### One change from Sury's packages: telemetry is removed
+### Changes from Sury's packages
 
-Since February 2026, Sury's PHP-FPM and Apache module send the package name,
+**Telemetry is removed.** Since February 2026, Sury's PHP-FPM and Apache module send the package name,
 version and a timestamp (encrypted) to `telemetry.sury.org` over UDP port 53
 every time they start, to check for updates. These builds leave that code out,
 and the build fails if any package still contains the telemetry host name.
+
+**An older `php-common` is accepted.** Since December 2026, Sury's packages
+require `php-common` 2:103 or newer, which was never published for 20.04. These
+builds accept 1:81 or newer, as his November packages did, so existing servers
+can upgrade.
+
 Nothing else in the source or packaging is changed.
 
 ### Ubuntu's own php7.4 and Ubuntu Pro
