@@ -1,6 +1,6 @@
 # PHP security backports for Ubuntu 20.04
 
-Patched **PHP 7.2, 7.3, 7.4, 8.0, 8.1 and 8.2** packages for **Ubuntu 20.04 LTS (focal)**,
+Patched **PHP 7.2, 7.3, 7.4 and 8.0 to 8.4** packages for **Ubuntu 20.04 LTS (focal)**,
 published as a signed APT repository.
 
 If your 20.04 servers got PHP from Ondřej Surý's PPA (`ppa:ondrej/php`), they
@@ -38,6 +38,8 @@ normal `apt upgrade`.
 | 8.0 | `1:8.0.30-38+pfb1~ubuntu20.04.1`  | 8.0.30              | fixed (backport)                       | fixed (backport)                                     | fixed (backport)                                     |
 | 8.1 | `8.1.34-21+pfb1~ubuntu20.04.1`    | 8.1.34              | fixed (backport)                       | fixed (backport)                                     | fixed (backport)                                     |
 | 8.2 | `8.2.37-2+pfb1~ubuntu20.04.1`     | 8.2.37              | fixed (upstream release)               | fixed (upstream release)                             | fixed (upstream release)                             |
+| 8.3 | `8.3.38-2+pfb1~ubuntu20.04.1`     | 8.3.38              | fixed (upstream release)               | fixed (upstream release)                             | fixed (upstream release)                             |
+| 8.4 | `8.4.29-2+pfb1~ubuntu20.04.1`     | 8.4.29              | fixed (upstream release)               | fixed (upstream release)                             | fixed (upstream release)                             |
 
 - **October 2026:** CVE-2026-109618 and CVE-2026-109619, critical (CVSS 9.2)
   remote code execution bugs fixed in PHP 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12 on
@@ -51,13 +53,14 @@ normal `apt upgrade`.
   MySQL connections use the gb18030 charset), CVE-2026-128988 (command injection
   through shell escaping with legacy charsets), and CVE-2026-150630 /
   CVE-2026-151113 (memory corruption in the Apache module). Sury's
-  changelogs list CVE-2026-150739 only for 8.1 and 8.2, and CVE-2026-150691
-  (JIT) only for 8.0 to 8.2.
+  changelogs list CVE-2026-150739 only for 8.1 and newer, and CVE-2026-150691
+  (JIT) only for 8.0 and newer.
 
 > [!WARNING]
-> **PHP 8.2 default timezone changed.** From `8.2.37-2`, Sury's PHP 8.2 uses the
-> server's timezone when `date.timezone` is not set; before, it used UTC. To
-> keep UTC, set `date.timezone = UTC` in `php.ini` before upgrading.
+> **The default timezone changed in PHP 8.2, 8.3 and 8.4.** From `8.2.37-2`,
+> `8.3.38-2` and `8.4.29-2`, Sury's PHP uses the server's timezone when
+> `date.timezone` is not set; before, it used UTC. To keep UTC, set
+> `date.timezone = UTC` in `php.ini` before upgrading.
 
 PHP no longer maintains 7.2–8.1; Sury backported the fixes to those branches,
 which is why their version number does not change. Each package also carries
@@ -66,14 +69,15 @@ every earlier security fix in Sury's packaging.
 ## Is this for me?
 
 **Yes, if** your server runs Ubuntu 20.04 on amd64 (x86-64) and PHP 7.2, 7.3,
-7.4, 8.0, 8.1 or 8.2 from Ondřej's PPA, Ubuntu's own `php7.4`, or nothing yet.
+7.4 or 8.0 to 8.4 from Ondřej's PPA, Ubuntu's own `php7.4`, or nothing yet.
 
 **No, if** your server is:
 
-- **Ubuntu 22.04 or 24.04**: use Ondřej's PPA (`ppa:ondrej/php`) directly. It
-  already has the fix.
+- **Ubuntu 22.04 or 24.04**: use Ondřej's own repository,
+  [packages.sury.org](https://packages.sury.org/php/README.txt), which already has
+  the fixes. His PPA (`ppa:ondrej/php`) is frozen and stopped at November's.
 - **arm64 / ARM**: only amd64 packages are built.
-- **PHP 8.3 or newer, or 7.1 and older, on 20.04**: not built here.
+- **PHP 8.5 or newer, or 7.1 and older, on 20.04**: not built here.
 - **cPanel, Plesk, or a Docker image**: update PHP through those instead.
 
 Find your release and architecture with:
@@ -96,7 +100,7 @@ curl -fsSL https://raw.githubusercontent.com/wmfairuz/php-focal-backports/main/i
 
 It checks the server is Ubuntu 20.04 amd64, adds the repository after
 verifying its signing key, shows which PHP packages it will upgrade and asks
-before changing anything, upgrades only the PHP 7.2–8.2 you already have
+before changing anything, upgrades only the PHP 7.2–8.4 you already have
 (keeping your `php.ini` and pool files), restarts PHP-FPM / Apache, and
 confirms each PHP version is patched. It stops without changing anything if
 apt would remove a package. Running it again is safe.
@@ -137,7 +141,7 @@ apt list --upgradable 2>/dev/null | grep pfb
 installed, and other system packages are left alone):
 
 ```bash
-sudo apt install --only-upgrade 'php7.2*' 'php7.3*' 'php7.4*' 'php8.0*' 'php8.1*' 'php8.2*' 'libapache2-mod-php*' 'libphp*'
+sudo apt install --only-upgrade 'php7.2*' 'php7.3*' 'php7.4*' 'php8.0*' 'php8.1*' 'php8.2*' 'php8.3*' 'php8.4*' 'libapache2-mod-php*' 'libphp*'
 ```
 
 If apt asks whether to keep or replace a modified config file (`php.ini`, a
@@ -183,8 +187,8 @@ them as newer versions of what you already have:
 
 `cli`, `fpm`, `cgi`, `common`, `dev`, `embed`, `phpdbg`, `litespeed`,
 `libapache2-mod-php`, and the extensions `bcmath`, `bz2`, `curl`, `dba`,
-`enchant`, `gd`, `gmp`, `imap`, `interbase`, `intl`, `json` (7.4), `ldap`,
-`mbstring`, `mysql`, `odbc`, `opcache`, `pgsql`, `pspell`, `readline`, `snmp`,
+`enchant`, `gd`, `gmp`, `imap` (up to 8.3), `interbase`, `intl`, `json` (7.4), `ldap`,
+`mbstring`, `mysql`, `odbc`, `opcache`, `pgsql`, `pspell` (up to 8.3), `readline`, `snmp`,
 `soap`, `sqlite3`, `sybase`, `tidy`, `xml`, `xmlrpc` (7.4), `xsl`, `zip`.
 
 **Not included:** extensions Sury ships as separate source packages, such as
@@ -254,7 +258,8 @@ sudo apt update
 
 The installed packages stay as they are; they just stop receiving updates from
 here. After moving a server to Ubuntu 22.04 or 24.04, remove this repository
-and use Ondřej's PPA again.
+and use Ondřej's own repository,
+[packages.sury.org](https://packages.sury.org/php/README.txt).
 
 ## Troubleshooting
 
@@ -303,7 +308,7 @@ with your `lsb_release -a`, `dpkg -l 'php*' | grep ^ii`, and the full error.
 
 ### Ship a new security fix
 
-When Sury publishes a fixed revision of PHP 7.2–8.2:
+When Sury publishes a fixed revision of PHP 7.2–8.4:
 
 ```bash
 scripts/update-sources.sh           # re-pin sources/ to Sury's current packages
